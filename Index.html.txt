@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Market Movers</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; }
+        .container { display: flex; gap: 20px; }
+        .box { flex: 1; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; }
+        .gainer { color: green; font-weight: bold; }
+        .loser { color: red; font-weight: bold; }
+        ul { list-style-type: none; padding: 0; }
+        li { padding: 8px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+    <h1>Today's Top Market Movers</h1>
+    
+    <div class="container">
+        <div class="box">
+            <h2>Top Gainers</h2>
+            <ul id="gainers-list">Loading data...</ul>
+        </div>
+        
+        <div class="box">
+            <h2>Top Losers</h2>
+            <ul id="losers-list">Loading data...</ul>
+        </div>
+    </div>
+
+    <script>
+        // Replace with your actual API key
+        const apiKey = 'YOUR_FREE_API_KEY'; 
+        
+        // Example endpoints (using FMP's structure)
+        const gainersEndpoint = `https://financialmodelingprep.com/api/v3/stock_market/gainers?apikey=${apiKey}`;
+        const losersEndpoint = `https://financialmodelingprep.com/api/v3/stock_market/losers?apikey=${apiKey}`;
+
+        async function fetchData(endpoint, listId, styleClass) {
+            try {
+                const response = await fetch(endpoint);
+                const data = await response.json();
+                const listElement = document.getElementById(listId);
+                listElement.innerHTML = ''; // Clear loading text
+
+                // Slice the top 10 results
+                data.slice(0, 10).forEach(stock => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span>${stock.symbol} (${stock.name})</span> 
+                        <span class="${styleClass}">${stock.changesPercentage.toFixed(2)}%</span>
+                    `;
+                    listElement.appendChild(li);
+                });
+            } catch (error) {
+                document.getElementById(listId).innerHTML = 'Error fetching data. Check your API limit or endpoints.';
+                console.error('API Error:', error);
+            }
+        }
+
+        // Execute the fetches
+        fetchData(gainersEndpoint, 'gainers-list', 'gainer');
+        fetchData(losersEndpoint, 'losers-list', 'loser');
+    </script>
+</body>
+</html>
